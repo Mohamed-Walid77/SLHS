@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Safe-Landing from heights System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes drive-ltr {
+        from { transform: translateX(-200px); }
+        to { transform: translateX(120%); }
+      }
+      @keyframes drive-rtl {
+        from { transform: translateX(120%); }
+        to { transform: translateX(-200px); }
+      }
+      .car-animation-ltr {
+        animation: drive-ltr linear infinite;
+      }
+      .car-animation-rtl {
+        animation: drive-rtl linear infinite;
+      }
+
+      /* General Transitions & Animations */
+      button, select, input {
+        transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, transform 0.1s ease-in-out;
+      }
+      button:active {
+        transform: scale(0.97);
+        transition-duration: 50ms;
+      }
+      
+      @keyframes pop-in {
+        0% { transform: scale(0.8); opacity: 0; }
+        80% { transform: scale(1.05); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .animate-pop-in {
+        animation: pop-in 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      }
+      
+      @keyframes idle-bob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+      }
+      .animate-idle-bob {
+        animation: idle-bob 2s ease-in-out infinite;
+      }
+
+
+      /* Theming Variables */
+      :root {
+        --main-bg: #f0f9ff;
+        --panel-bg: rgba(255, 255, 255, 0.5);
+        --header-bg: rgba(255, 255, 255, 0.3);
+        --text-primary: #082f49;
+        --text-secondary: #0369a1;
+        --text-muted: #334155;
+        --border-color: #e5e7eb;
+        --sim-bg-start: #7dd3fc;
+        --sim-bg-end: #0ea5e9;
+        --building-main-bg: #d1d5db;
+        --building-border: #9ca3af;
+        --window-bg: #bae6fd;
+        --street-bg: #4b5563;
+        --accent-color: #3b82f6;
+        --accent-text: #ffffff;
+        --tab-content-bg: #ffffff;
+        --tab-active-bg: #ffffff;
+        --tab-active-text: #0369a1;
+        --tab-inactive-bg: #f0f9ff;
+        --tab-inactive-text: #0ea5e9;
+        --tab-inactive-hover-bg: #e0f2fe;
+        --card-bg: #f0f9ff;
+        --button-text: #ffffff;
+        --button-start-bg: #22c55e;
+        --button-start-hover-bg: #16a34a;
+        --button-reset-bg: #ffffff;
+        --button-reset-hover-bg: #f9fafb;
+        --button-reset-text: #374151;
+        --result-safe-bg: #dcfce7;
+        --result-safe-text: #166534;
+        --result-unsafe-bg: #fee2e2;
+        --result-unsafe-text: #991b1b;
+        --result-idle-bg: #f3f4f6;
+        --result-idle-text: #374151;
+        --stickman-color: #111827;
+        --side-building-bg: #fde68a;
+        --side-window-bg: #7dd3fc;
+      }
+
+      [data-theme="night"] {
+        --main-bg: #030712;
+        --panel-bg: rgba(17, 24, 39, 0.6);
+        --header-bg: rgba(17, 24, 39, 0.3);
+        --text-primary: #f0f9ff;
+        --text-secondary: #a5f3fc;
+        --text-muted: #d1d5db;
+        --border-color: #374151;
+        --sim-bg-start: #1e293b;
+        --sim-bg-end: #312e81;
+        --building-main-bg: #4b5563;
+        --building-border: #374151;
+        --window-bg: #facc15;
+        --street-bg: #1f2937;
+        --accent-color: #7c3aed;
+        --accent-text: #ffffff;
+        --tab-content-bg: #1f2937;
+        --tab-active-bg: #1f2937;
+        --tab-active-text: #a78bfa;
+        --tab-inactive-bg: #111827;
+        --tab-inactive-text: #93c5fd;
+        --tab-inactive-hover-bg: #374151;
+        --card-bg: #374151;
+        --result-safe-bg: #14532d;
+        --result-safe-text: #bbf7d0;
+        --result-unsafe-bg: #7f1d1d;
+        --result-unsafe-text: #fecaca;
+        --result-idle-bg: #374151;
+        --result-idle-text: #f9fafb;
+        --stickman-color: #f3f4f6;
+        --side-building-bg: #1f2937;
+        --side-window-bg: #fde047;
+      }
+
+      [data-theme="dusk"] {
+        --main-bg: #1e1b4b;
+        --panel-bg: rgba(30, 27, 75, 0.6);
+        --header-bg: rgba(30, 27, 75, 0.3);
+        --text-primary: #fef3c7;
+        --text-secondary: #fed7aa;
+        --text-muted: #d8b4fe;
+        --border-color: #4c1d95;
+        --sim-bg-start: #f97316;
+        --sim-bg-end: #4c1d95;
+        --building-main-bg: #5b21b6;
+        --building-border: #4c1d95;
+        --window-bg: #fef08a;
+        --street-bg: #2e1065;
+        --accent-color: #fb923c;
+        --accent-text: #2e1065;
+        --tab-content-bg: #2e1065;
+        --tab-active-bg: #2e1065;
+        --tab-active-text: #fb923c;
+        --tab-inactive-bg: #1e1b4b;
+        --tab-inactive-text: #fed7aa;
+        --tab-inactive-hover-bg: #4c1d95;
+        --card-bg: #4c1d95;
+        --button-text: #2e1065;
+        --button-start-bg: #f59e0b;
+        --button-start-hover-bg: #d97706;
+        --button-reset-bg: #5b21b6;
+        --button-reset-hover-bg: #6d28d9;
+        --button-reset-text: #fef3c7;
+        --result-safe-bg: #4d7c0f;
+        --result-safe-text: #d9f99d;
+        --result-unsafe-bg: #9f1239;
+        --result-unsafe-text: #fecdd3;
+        --result-idle-bg: #4c1d95;
+        --result-idle-text: #fef3c7;
+        --stickman-color: #fef3c7;
+        --side-building-bg: #3730a3;
+        --side-window-bg: #fef9c3;
+      }
+
+      [data-theme="synthwave"] {
+        --main-bg: #020617;
+        --panel-bg: rgba(2, 6, 23, 0.7);
+        --header-bg: rgba(2, 6, 23, 0.4);
+        --text-primary: #f472b6;
+        --text-secondary: #22d3ee;
+        --text-muted: #f9a8d4;
+        --border-color: #0ea5e9;
+        --sim-bg-start: #ec4899;
+        --sim-bg-end: #1e3a8a;
+        --building-main-bg: #312e81;
+        --building-border: #1e40af;
+        --window-bg: #67e8f9;
+        --street-bg: #000000;
+        --accent-color: #ec4899;
+        --accent-text: #ffffff;
+        --tab-content-bg: #0f172a;
+        --tab-active-bg: #0f172a;
+        --tab-active-text: #f472b6;
+        --tab-inactive-bg: #020617;
+        --tab-inactive-text: #22d3ee;
+        --tab-inactive-hover-bg: #1e3a8a;
+        --card-bg: #1e293b;
+        --button-text: #020617;
+        --button-start-bg: #22d3ee;
+        --button-start-hover-bg: #06b6d4;
+        --button-reset-bg: #312e81;
+        --button-reset-hover-bg: #4338ca;
+        --button-reset-text: #f472b6;
+        --result-safe-bg: #059669;
+        --result-safe-text: #a7f3d0;
+        --result-unsafe-bg: #be185d;
+        --result-unsafe-text: #fbcfe8;
+        --result-idle-bg: #1e293b;
+        --result-idle-text: #f472b6;
+        --stickman-color: #67e8f9;
+        --side-building-bg: #1e1b4b;
+        --side-window-bg: #a5f3fc;
+      }
+
+      /* Starfield Animation */
+      @keyframes move-twinkle-back {
+        from { background-position: 0 0; }
+        to { background-position: -10000px 5000px; }
+      }
+
+      .stars, .stars2, .stars3 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 0;
+      }
+
+      .stars {
+        background: transparent url('https://www.script-tutorials.com/demos/360/images/stars.png') repeat top center;
+        animation: move-twinkle-back 200s linear infinite;
+      }
+
+      .stars2 {
+        background: transparent url('https://www.script-tutorials.com/demos/360/images/twinkling.png') repeat top center;
+        animation: move-twinkle-back 150s linear infinite;
+      }
+
+      .stars3 {
+        background: transparent url('https://www.script-tutorials.com/demos/360/images/clouds.png') repeat top center;
+        animation: move-twinkle-back 100s linear infinite;
+      }
+
+      /* Synthwave Grid Animation */
+      @keyframes grid-pan {
+        from { background-position: 0 0; }
+        to { background-position: 0 -80px; }
+      }
+
+      .synthwave-grid {
+          position: absolute;
+          bottom: -30px;
+          left: 50%;
+          width: 300%;
+          height: 150px;
+          background-image:
+              linear-gradient(#ec4899 1px, transparent 1px);
+          background-size: 40px 40px;
+          transform: translateX(-50%) perspective(300px) rotateX(75deg);
+          animation: grid-pan 2s linear infinite;
+          opacity: 0.7;
+      }
+      .synthwave-grid::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-image:
+              linear-gradient(to right, #22d3ee 1px, transparent 1px);
+          background-size: 40px 40px;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body class="bg-sky-100">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

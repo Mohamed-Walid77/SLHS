@@ -1,0 +1,5 @@
+{
+  "name": "Safe-Landing from heights System",
+  "description": "An interactive simulation of the Safe-Landing from heights System that deploys to save a person falling from a building. Users can set the floor height and body weight to see the system in action.",
+  "requestFramePermissions": []
+}
